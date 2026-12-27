@@ -1,0 +1,46 @@
+/* Visual do painel do dono. */
+.abas{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+.abas button{flex:none}
+.edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.edit .cheio{grid-column:1/-1}
+details.cartao summary{display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:600}
+.foto{flex:none;border-radius:10px;background:var(--lilas);overflow:hidden;display:grid;place-items:center}
+.foto svg{width:60%;height:60%}
+.foto img{width:100%;height:100%;object-fit:cover}
+details.cartao summary .foto{width:44px;height:44px;color:#7B5A8A}
+details.cartao[open] summary{margin-bottom:14px}
+.salvar{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--papel);color:var(--tinta);border:1px solid #CFC5D6;border-radius:12px;box-shadow:0 -6px 20px -14px #22152B66;padding:10px 14px;margin-top:18px}
+.trilha{display:flex;align-items:flex-start;margin:18px 0 6px}
+.no{flex:1;min-width:0;position:relative;border:0;background:none;padding:0;display:grid;justify-items:center;align-content:start;gap:6px;font:600 .78rem/1.2 var(--texto);text-align:center}
+.no i{position:relative;z-index:1;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--papel);border:2px solid var(--linha);font:700 1.1rem var(--titulo);font-style:normal;color:var(--acai)}
+.no.agora i{border-color:var(--acai);background:var(--acai);color:#fff}
+.no.pronto i{border-color:var(--folha);background:var(--folha);color:#fff}
+.no:not(:first-child)::before{content:"";position:absolute;top:19px;right:50%;width:100%;height:2px;background:var(--linha)}
+.no.ligado::before{background:var(--folha)}
+.tarefa{display:flex;gap:14px;align-items:flex-start}
+.tarefa .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--lilas);color:var(--acai);display:grid;place-items:center;font:700 .95rem var(--titulo)}
+.tarefa>div{flex:1;min-width:0;display:grid;gap:12px;justify-items:start}
+.tarefa>div>label{justify-self:stretch}
+.pontos{display:flex;gap:5px;margin-bottom:14px}
+.pontos span{flex:1;height:6px;border-radius:6px;background:var(--linha)}
+.pontos span.on{background:var(--acai)}
+.abas .btn{white-space:nowrap}
+.topo-painel{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.conexoes{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--papel);border:1px solid #CFC5D6;border-radius:10px;min-height:42px;padding:6px 10px 6px 14px;font:600 .98rem var(--texto);color:var(--acai)}
+.conexoes i{width:22px;height:22px;border-radius:50%;background:var(--folha);color:#fff;display:grid;place-items:center;font:700 1rem/1 var(--texto);font-style:normal}
+.subabas{display:flex;gap:6px;overflow-x:auto;background:var(--lilas);border-radius:10px;padding:4px;margin-bottom:12px}
+.subabas button{flex:none;border:0;background:none;border-radius:8px;padding:8px 14px;font:600 .92rem var(--texto);color:var(--acai)}
+.subabas button.on{background:var(--acai);color:#fff}
+details.cartao{position:relative}
+details.cartao>summary{padding-right:128px}
+.foto-rapida{position:absolute;top:24px;right:56px;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--linha);background:var(--papel);color:var(--acai,#4A1060);display:flex;align-items:center;font-weight:600;font-size:13px;cursor:pointer;z-index:2}
+.foto-rapida:focus-within{outline:3px solid #7C4A9A}
+.ficha{position:relative}
+.lixo{position:absolute;top:24px;right:10px;min-width:38px;height:38px;border:0;border-radius:10px;background:#FBEAEA;color:#B3261E;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;font-weight:600;z-index:2}
+.lixo svg{width:18px;height:18px}
+.lixo.armado{background:#B3261E;color:#fff}
+
+details.cartao>summary>span:nth-of-type(2){min-width:0;overflow-wrap:anywhere}
+details.cartao>summary .preco,details.cartao>summary .suave{font-size:.88rem;margin-left:auto}
+.ficha+.btn,.ficha+h3{margin-top:12px}
+@media (max-width:520px){details.cartao>summary{padding-right:0;flex-wrap:wrap}.ficha{padding-bottom:0}.foto-rapida,.lixo{top:auto;bottom:14px}.foto-rapida{right:56px}details.cartao{padding-bottom:64px}}

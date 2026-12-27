@@ -1,0 +1,17 @@
+# Configuração da LOJA (site público). Só troque o database_id (veja o LEIA-ME, passo 3).
+name = "acai-da-praca"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[assets]
+directory = "./site"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "acai"
+database_id = "COLE-AQUI-O-ID-DO-BANCO"
+
+[[r2_buckets]]
+binding = "FOTOS"
+bucket_name = "acai-fotos"

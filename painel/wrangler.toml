@@ -1,0 +1,23 @@
+# Configuração do PAINEL do dono. O database_id é o MESMO da loja.
+# ACCESS_TEAM e ACCESS_AUD vêm do Cloudflare Access (veja o LEIA-ME, passo 5).
+name = "acai-painel"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[assets]
+directory = "./site"
+binding = "ASSETS"
+run_worker_first = true  # o Worker confere o Access ANTES de entregar qualquer página
+
+[[d1_databases]]
+binding = "DB"
+database_name = "acai"
+database_id = "COLE-AQUI-O-ID-DO-BANCO"
+
+[[r2_buckets]]
+binding = "FOTOS"
+bucket_name = "acai-fotos"
+
+[vars]
+ACCESS_TEAM = ""
+ACCESS_AUD = ""

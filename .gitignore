@@ -1,0 +1,11 @@
+node_modules/
+.wrangler/
+.dev.vars
+*.log
+
+# apps Android (gerados na hora)
+apps/*/www/
+apps/*/android/
+apps/*/node_modules/
+apps/*/package-lock.json
+apps/*/capacitor.config.json

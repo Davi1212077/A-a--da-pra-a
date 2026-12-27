@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Açaí da Praça</title>
+<meta name="description" content="Monte o seu açaí do seu jeito e envie o pedido pelo WhatsApp.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/loja.css">
+</head>
+<body>
+<header><div class="wrap">
+  <button class="marca" data-ir="inicio"><span id="nome-loja">Açaí da Praça</span></button>
+  <span class="status" id="status"><i></i><span></span></span>
+  <button class="sacola" data-ir="carrinho" aria-label="Abrir carrinho">Sacola<b id="qtd-sacola">0</b></button>
+</div></header>
+<main id="app"></main>
+<div id="toast" role="status" hidden></div>
+<noscript><p style="padding:20px">Ative o JavaScript para fazer o pedido.</p></noscript>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<!-- regras compartilhadas (mesma cópia do servidor) -->
+<script src="compartilhado/precos.js"></script>
+<script src="compartilhado/cupons.js"></script>
+<script src="compartilhado/endereco.js"></script>
+<!-- a loja, um assunto por arquivo -->
+<script src="js/utilidades.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/servidor.js"></script>
+<script src="js/ingredientes.js"></script>
+<script src="js/copo.js"></script>
+<script src="js/contas.js"></script>
+<script src="js/casca.js"></script>
+<script src="js/cardapio.js"></script>
+<script src="js/montar.js"></script>
+<script src="js/entrega.js"></script>
+<script src="js/sacola.js"></script>
+<script src="js/pedido.js"></script>
+<script src="js/pedido_apoio.js"></script>
+<script src="js/iniciar.js"></script>
+</body>
+</html>
