@@ -18,5 +18,6 @@ function desenho(tipo,cor){
   };
   return s[tipo]||s.granola;
 }
-const figura=p=>`<span class="foto">${p.foto?`<img src="${escapar(p.foto)}" alt="">`:`<svg viewBox="-20 -20 40 40" aria-hidden="true">${desenho(p.arte,p.cor)}</svg>`}</span>`;
+const ICONES_PADRAO=new Set("trad zero banana-base cupu morango banana kiwi manga uva granola pacoca leitepo confete coco oreo condensado chocolate mel morango-calda avela ninho sorvete".split(" "));
+const figura=p=>`<span class="foto${!p.foto&&ICONES_PADRAO.has(p.id)?" ico":""}">${p.foto?`<img src="${escapar(p.foto)}" alt="">`:ICONES_PADRAO.has(p.id)?`<img src="img/ing-${escapar(p.id)}.webp" alt="" loading="lazy">`:`<svg viewBox="-20 -20 40 40" aria-hidden="true">${desenho(p.arte,p.cor)}</svg>`}</span>`;
 

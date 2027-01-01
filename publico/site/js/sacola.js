@@ -1,7 +1,7 @@
 /* Sacola: copos, entrega, pagamento, cupom e contas. */
 function telaCarrinho(){
   if(abaSacola==="antigos")return telaPedirDeNovo();
-  if(!sacola.length){areaPrincipal.innerHTML=`<div class="wrap estreito vazio">${abasSacola()}<h2>Sua sacola está vazia</h2><p style="margin:10px 0 20px">Escolha um recipiente ou um combo no cardápio.</p><button class="btn manga" data-ir="inicio">Voltar ao cardápio</button></div>`;ligarAbasSacola();return}
+  if(!sacola.length){areaPrincipal.innerHTML=`<div class="wrap estreito vazio">${abasSacola()}<img class="ilustra" src="img/sacola-vazia.webp" alt="" width="440" height="265"><h2>Sua sacola está vazia</h2><p>Escolha um recipiente ou um combo no cardápio.</p><button class="btn" data-ir="inicio"><img class="icone-btn" src="img/ico-sacola.webp" alt="">Voltar ao cardápio</button></div>`;ligarAbasSacola();return}
   areaPrincipal.innerHTML=`<div class="wrap estreito"><button class="voltar" data-ir="inicio">← Voltar ao cardápio</button>${abasSacola()}<h2>Sua sacola</h2>
    ${sacola.map((c,i)=>`<article class="cartao copo-linha">${miniaturaCopo({foto:(c.combo&&(acharId(BD.combos,c.combo)||{}).foto)||tam(c.tam).foto,nome:tam(c.tam).nome,base:c.base,itens:c.itens,ml:tam(c.tam).ml})}<div class="info">
      <b>${c.apelido?escapar(c.apelido)+": ":""}Açaí ${tam(c.tam).ml} ml</b> <span class="preco">${formatarReais(detalhar(c).total*c.qtd)}</span>

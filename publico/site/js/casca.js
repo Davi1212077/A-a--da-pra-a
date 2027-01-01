@@ -18,6 +18,7 @@ function mostrar(){
   {const antes=sacola.length;
     sacola=sacola.filter(c=>acharId(BD.tamanhos,c.tam)&&prod(c.base));sacola.forEach(c=>c.itens=c.itens.filter(prod));
     if(sacola.length<antes)setTimeout(()=>avisar("Um copo saiu da sacola porque não está mais no cardápio"),50)}
+  document.body.dataset.tela=r==="inicio"||!r?"inicio":"interna";
   atualizarTopo(); scrollTo({top:0,behavior:"instant"});
   if(r==="montar"){if(!copo)novoCopo();telaMontar()}
   else if(r==="carrinho")telaCarrinho();
