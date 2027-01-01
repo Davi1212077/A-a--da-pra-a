@@ -3,6 +3,8 @@ import { createRequire } from "node:module";
 import { iniciar } from "./servidor-local.js";
 import { falsearRede } from "./falsos.js";
 import { gravarConfig, lerCardapio, gravarCardapio } from "../servidor/cardapio.js";
+import { createRequire as _cr } from "node:module";
+const { crc16Pix } = _cr(import.meta.url)("../compartilhado/pix.js");
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 let falhas = 0;
@@ -54,8 +56,17 @@ try {
   await p.screenshot({ path: "/tmp/loja-sacola.png", fullPage: true });
   conferir("sem rolagem lateral", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(800); // como no celular: o teclado fecha e a tela para de mexer antes do toque
-  await p.click("#finalizar"); await p.waitForSelector("#copia");
+  conferir("botão fala em pagar com Pix", (await p.textContent("#finalizar")).includes("Pix"));
+  await p.click("#finalizar"); await p.waitForSelector(".pix-qr svg");
+  const codigoPix = await p.inputValue("#pix-codigo"), totalPix = (await srv.env.DB.prepare("SELECT total FROM pedidos").first()).total;
+  conferir("Pix: QR na tela e código com a chave, o valor do servidor e o CRC certo",
+    codigoPix.includes("davibarreto1389@gmail.com") && codigoPix.includes("54" + String((totalPix / 100).toFixed(2)).length.toString().padStart(2, "0") + (totalPix / 100).toFixed(2)) && codigoPix.slice(-4) === crc16Pix(codigoPix.slice(0, -4)), codigoPix);
+  conferir("Pix: mostra o valor do pedido", (await p.textContent(".pix-valor")).replace(/\D/g, "") === String(totalPix));
+  await p.screenshot({ path: "/tmp/loja-pix.png", fullPage: true });
+  conferir("Pix: ainda não abriu o WhatsApp (sem mensagem na tela)", (await p.locator("pre").count()) === 0);
+  await p.click("#ja-paguei"); await p.waitForSelector("#copia");
   const msg = await p.textContent("pre");
+  conferir("mensagem diz que o Pix foi pago para conferir", /Pix \(cliente avisou/.test(msg), msg);
   conferir("mensagem tem CEP, rua, número, referência e mapa", msg.includes("77000-000") && msg.includes("Rua A, 10") && msg.includes("perto da praça") && msg.includes("google.com/maps"), msg);
   conferir("nome com HTML aparece como texto", msg.includes("Ana <b>"));
   const total = Number(msg.match(/Total: R\$ ([\d,]+)/)[1].replace(",", "."));
@@ -94,7 +105,9 @@ try {
   await p.waitForSelector("text=Entrega R$ 7,00", { timeout: 8000 });
   conferir("frete por distância: 3 km = R$ 7,00 e total atualizado", (await p.textContent("#contas")).includes("7,00"));
   await p.click("#gps"); await p.waitForSelector("text=Pela sua localização");
-  await p.click("#finalizar"); await p.waitForSelector("#copia");
+  await p.click("#finalizar"); await p.waitForSelector(".pix-qr svg");
+  await p.click("#sem-pix"); await p.waitForSelector("#copia");
+  conferir("sem pagar agora: mensagem avisa que o Pix não foi pago", /ainda não pago/.test(await p.textContent("pre")));
   const m2 = await p.textContent("pre");
   conferir("mapa do pedido usa a localização", /query=-10\.2/.test(m2) && /3 km/.test(m2), m2);
 

@@ -15,7 +15,7 @@ function telaCarrinho(){
    <div class="cartao"><div class="contas" id="contas"></div></div>
    ${aberto()?"":`<p class="aviso" style="margin-top:14px">A loja está fechada agora. Você pode enviar, e a resposta chega quando abrirmos.</p>`}
    <p class="erro" id="falta" role="alert" style="margin-top:10px"></p>
-   <div id="turnstile" style="margin-top:12px"></div><button class="btn verde" id="finalizar" type="button" style="width:100%;margin-top:8px">Finalizar pedido no WhatsApp</button></div>`;
+   <div id="turnstile" style="margin-top:12px"></div><button class="btn verde" id="finalizar" type="button" style="width:100%;margin-top:8px">${textoFinalizar()}</button></div>`;
   const cupons=()=>{const l=cuponsDaSacola(), el=buscar("#cupons");
     el.innerHTML=l.length?[{codigo:"",nome:"Sem cupom"},...l].map(c=>`<label><input type="radio" name="cup" value="${escapar(c.codigo)}" ${c.codigo.toUpperCase()===cupom.toUpperCase()?"checked":""}>${c.codigo?escapar(c.codigo)+" ("+c.desconto+"%)":c.nome}</label>`).join(""):'<p class="suave">Nenhum cupom para estes produtos agora.</p>';
     buscarTodos("input",el).forEach(r=>r.onchange=()=>{cupom=r.value;buscar("#cupom").value=cupom;atual()})};
@@ -27,7 +27,7 @@ function telaCarrinho(){
     e.innerHTML=pagamento==="pix"?`<p>Chave Pix: <b style="user-select:all">${escapar(BD.loja.pix)}</b> <button class="btn mini claro" id="copia-pix">Copiar</button></p>`:pagamento==="dinheiro"?`<label class="campo">Troco para quanto? (deixe vazio se não precisar)<input id="troco" inputmode="decimal" value="${escapar(troco)}"></label>`:"";
     if(buscar("#copia-pix"))buscar("#copia-pix").onclick=()=>copiar(BD.loja.pix,"Chave Pix copiada");
     if(buscar("#troco"))buscar("#troco").oninput=ev=>troco=ev.target.value};
-  buscarTodos("[name=pg]").forEach(r=>r.onchange=()=>{pagamento=r.value;extra()});
+  buscarTodos("[name=pg]").forEach(r=>r.onchange=()=>{pagamento=r.value;extra();buscar("#finalizar").textContent=textoFinalizar()});
   buscar("#cupom").oninput=e=>{cupom=e.target.value.trim();cupons();atual()};
   let espera, endereco=chaveEndereco(), modoAtual=cliente.modo;
   ligarDados(()=>{const novo=chaveEndereco();

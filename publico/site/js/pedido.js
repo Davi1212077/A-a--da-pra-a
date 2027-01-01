@@ -28,9 +28,12 @@ function mensagem(p) {
   return l.join("\n");
 }
 
+const usaPix = () => pagamento === "pix" && !!(BD.loja.pix || "").trim();
+function textoFinalizar() { return usaPix() ? "Finalizar e pagar com Pix" : "Finalizar pedido no WhatsApp"; }
+
 function descreverPagamento(total) {
   const troco_ = paraCentavos(troco);
-  return pagamento === "pix" ? "Pix" : pagamento === "cartao" ? "Cartão na entrega" : "Dinheiro" + (troco_ > total ? `, troco para ${formatarReais(troco_)}` : ", sem troco");
+  return pagamento === "pix" ? (usaPix() ? "Pix (cliente avisou que pagou, conferir no banco)" : "Pix") : pagamento === "cartao" ? "Cartão na entrega" : "Dinheiro" + (troco_ > total ? `, troco para ${formatarReais(troco_)}` : ", sem troco");
 }
 
 function finalizar(e) {
@@ -59,13 +62,13 @@ function finalizar(e) {
   chamarServidor("/api/pedido", { copos, modo: cli.modo, cupom, usarBairro, turnstile: fichaTurnstile,
     endereco: { cep: cli.cep, bairro: cli.bairro, rua: cli.rua, numero: cli.numero, semNumero: cli.semNumero, cidade: cli.cidade, referencia: cli.ref },
     local: { lat: gps ? gps.lat : null, lng: gps ? gps.lng : null } }).then((r) => {
-    const p = { lat: gps?.lat, lng: gps?.lng, ...r, cliente: cli, pagamento: descreverPagamento(r.total) }, texto = mensagem(p);
+    const pixAtivo = usaPix(), p = { lat: gps?.lat, lng: gps?.lng, ...r, cliente: cli, pagamento: descreverPagamento(r.total) }, texto = mensagem(p);
     pedidos.push({ codigo: r.codigo, hora: new Date().toISOString(), copos }); pedidos = pedidos.slice(-30); gravar("pedidos", pedidos);
     sacola = []; cupom = ""; troco = ""; atualizarTopo();
-    telaEnviado(p, texto, linkZap(texto));
+    if (pixAtivo) telaPix(p, texto, linkZap(texto)); else telaEnviado(p, texto, linkZap(texto));
     if (r.total !== antes) avisar("O preço foi atualizado. Confira o total na mensagem");
   }).catch((x) => {
-    delete botao.dataset.enviando; botao.textContent = "Finalizar pedido no WhatsApp";
+    delete botao.dataset.enviando; botao.textContent = textoFinalizar();
     buscar("#falta").textContent = x.message; fichaTurnstile = ""; if (window.turnstile) window.turnstile.reset();
     carregarCardapio();
   });

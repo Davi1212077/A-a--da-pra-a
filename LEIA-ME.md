@@ -101,3 +101,12 @@ Dois aplicativos, gerados pelo GitHub (sem instalar nada no computador):
 - O app do dono só funciona com o painel no ar e com o Cloudflare Access liberando o seu e-mail.
 - O app do cliente usa o servidor da loja. Sem `URL_LOJA`, as telas abrem mas o cardápio não carrega.
 - O ícone fica em `apps/*/assets/icon-only.png`. Troque pela sua logo (1024 x 1024) e gere de novo.
+
+
+## Pagamento com Pix (QR code)
+
+- Quando o cliente escolhe **Pix**, depois de registrar o pedido aparece uma tela com o **QR code já com o valor** e o "copia e cola". Só depois de pagar ele toca em **"Já paguei, enviar no WhatsApp"**.
+- A chave Pix é a que está em **Painel → Loja → Chave Pix** (começa como `davibarreto1389@gmail.com`). Se esse campo ficar vazio, o Pix volta a ser só um aviso e o pedido vai direto para o WhatsApp.
+- O valor vem do servidor (o cliente não consegue mudar). O código do pedido vai junto no Pix (campo "txid", ex.: `ACAILWBVR`) para você achar o pagamento no extrato.
+- **Importante:** esse Pix é "estático". O banco **não avisa o site** que o dinheiro entrou. A mensagem do WhatsApp diz "Pix (cliente avisou que pagou, conferir no banco)": confira no app do seu banco antes de preparar.
+- Arquivos: `compartilhado/pix.js` (monta o código e o CRC), `compartilhado/qr.js` (desenha o QR, sem internet), `publico/site/js/pedido_apoio.js` (`telaPix`).

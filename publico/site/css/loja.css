@@ -91,3 +91,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#EAF4EC;border:1px so
   .copo-fixo .legenda{margin:0;font-size:.92rem}
   .opcoes{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* tela do Pix */
+.pix{text-align:center}
+.pix .campo{text-align:left}
+.pix .ctrl{justify-content:center}
+.pix-qr{display:inline-block;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:8px;margin:6px 0}
+.pix-qr svg{display:block;max-width:100%;height:auto}
+.pix-valor{font:700 2rem/1.1 var(--titulo);color:var(--acai);margin:6px 0}
+.pix textarea{font:400 .8rem/1.4 ui-monospace,monospace;resize:none}
