@@ -47,6 +47,18 @@ function telaInicio(){
     ${favs.length?`<section class="bloco"><h2>Seus favoritos</h2><p>${favs.map(p=>escapar(p.nome)).join(", ")}</p></section>`:""}
   </div>
   <footer><div class="wrap"><b>${escapar(BD.loja.nome)}</b><span class="suave">${escapar(BD.loja.endereco)}</span><span class="suave">Todos os dias, ${escapar(BD.loja.abre)} às ${escapar(BD.loja.fecha)}</span></div></footer>`;
+  buscarTodos(".grade").forEach(g=>{
+    const f=document.createElement("div");f.className="faixa";g.replaceWith(f);
+    const ant=document.createElement("button"),prox=document.createElement("button");
+    ant.type=prox.type="button";ant.className="seta ant";prox.className="seta prox";ant.textContent="‹";prox.textContent="›";
+    ant.setAttribute("aria-label","Anteriores");prox.setAttribute("aria-label","Próximos");
+    g.tabIndex=0;f.append(ant,g,prox);
+    const passo=()=>Math.max(200,g.clientWidth*.8);
+    ant.onclick=()=>g.scrollBy({left:-passo(),behavior:"smooth"});prox.onclick=()=>g.scrollBy({left:passo(),behavior:"smooth"});
+    g.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();prox.click()}else if(e.key==="ArrowLeft"){e.preventDefault();ant.click()}});
+    const ver=()=>{ant.hidden=g.scrollLeft<4;prox.hidden=g.scrollLeft+g.clientWidth>=g.scrollWidth-4};
+    g.addEventListener("scroll",ver,{passive:true});setTimeout(ver,0);addEventListener("resize",ver);
+  });
   buscarTodos("[data-recipiente]").forEach(b=>b.onclick=()=>{novoCopo();copo.tam=b.dataset.recipiente;ir("montar")});
   buscarTodos("[data-combo]").forEach(b=>b.onclick=()=>{novoCopo(copoDoCombo(acharId(BD.combos,b.dataset.combo)));ir("montar")});
   if(ultimo&&ultimo.copos)buscar("#repetir").onclick=()=>{
