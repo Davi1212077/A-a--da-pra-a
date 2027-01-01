@@ -31,7 +31,7 @@ function telaInicio(){
       <p>Escolha o recipiente, monte o açaí do seu jeito e envie o pedido pelo WhatsApp. Aberto todos os dias, das ${escapar(BD.loja.abre)} às ${escapar(BD.loja.fecha)}.</p>
       <div class="acoes"><a class="btn" href="#recipientes" data-rolar="recipientes">Montar meu açaí</a>${validos.length?'<a class="btn claro" href="#combos" data-rolar="combos">Ver combos prontos</a>':""}</div>
     </div>
-    <img class="heroi" src="img/heroi.webp" alt="Copo de açaí com banana e morango" width="554" height="500">
+    <img class="heroi" src="img/heroi.webp" alt="Copo de açaí com banana e morango" width="540" height="492">
   </div></div>
   <div class="wrap">
     <section class="bloco" id="recipientes"><div class="titulo-sec">${ICONE_COPO}<div><h2>Recipientes</h2><p class="suave">Escolha o tamanho para começar a montar.</p></div></div>
