@@ -24,8 +24,7 @@ function telaCarrinho(){
     buscar("#cupom-msg").textContent=!cupom?"":k.cp?`Desconto de ${k.cp.desconto}% aplicado`:"Esse cupom não vale para este pedido";
     buscar("#falta").textContent=""};
   const extra=()=>{const e=buscar("#pg-extra");
-    e.innerHTML=pagamento==="pix"?`<p>Chave Pix: <b style="user-select:all">${escapar(BD.loja.pix)}</b> <button class="btn mini claro" id="copia-pix">Copiar</button></p>`:pagamento==="dinheiro"?`<label class="campo">Troco para quanto? (deixe vazio se não precisar)<input id="troco" inputmode="decimal" value="${escapar(troco)}"></label>`:"";
-    if(buscar("#copia-pix"))buscar("#copia-pix").onclick=()=>copiar(BD.loja.pix,"Chave Pix copiada");
+    e.innerHTML=pagamento==="dinheiro"?`<label class="campo">Troco para quanto? (deixe vazio se não precisar)<input id="troco" inputmode="decimal" value="${escapar(troco)}"></label>`:"";
     if(buscar("#troco"))buscar("#troco").oninput=ev=>troco=ev.target.value};
   buscarTodos("[name=pg]").forEach(r=>r.onchange=()=>{pagamento=r.value;extra();buscar("#finalizar").textContent=textoFinalizar()});
   buscar("#cupom").oninput=e=>{cupom=e.target.value.trim();cupons();atual()};
