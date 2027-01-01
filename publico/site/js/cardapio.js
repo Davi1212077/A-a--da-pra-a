@@ -1,3 +1,5 @@
+const ICONE_COPO='<svg class="icone" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4c-3 3-2 6-5 8-3 1-6 3-6 6h22c0-3-3-5-6-6-3-2-2-5-5-8z" fill="#5B1F75"/><path d="M10 22h28l-3 20a3 3 0 0 1-3 2H16a3 3 0 0 1-3-2z" fill="#4A1D5E"/></svg>';
+const ICONE_CARRINHO='<svg class="icone-btn" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 10.5a2 2 0 0 0 2 1.5h7.6a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.5" fill="currentColor"/><circle cx="17" cy="20" r="1.5" fill="currentColor"/></svg>';
 /* Tela inicial: recipientes, combos em promoção, combos, categorias e mais pedidos. */
 function novoCopo(modelo){
   editando=-1;
@@ -24,17 +26,20 @@ function telaInicio(){
     ...["fruta","complemento","calda","extra"].map(k=>[CATS[k],BD.produtos.filter(p=>p.cat===k&&p.ativo)])].filter(g=>g[1].length);
   areaPrincipal.innerHTML=`
   ${BD.loja.banner?`<p class="banner">${escapar(BD.loja.banner)}</p>`:""}
-  <div class="wrap abertura">
-    <h1>${escapar(BD.loja.nome)}</h1>
-    <p>Escolha o recipiente, monte o açaí do seu jeito e envie o pedido pelo WhatsApp. Aberto todos os dias, das ${escapar(BD.loja.abre)} às ${escapar(BD.loja.fecha)}.</p>
-    <div class="acoes"><a class="btn" href="#recipientes" data-rolar="recipientes">Montar meu açaí</a>${validos.length?'<a class="btn claro" href="#combos" data-rolar="combos">Ver combos prontos</a>':""}</div>
-  </div>
+  <div class="abertura"><div class="wrap">
+    <div class="texto-abertura">
+      <h1><span class="nome1">${escapar(BD.loja.nome.split(" ")[0])}</span><span class="nome2">${escapar(BD.loja.nome.split(" ").slice(1).join(" "))}</span></h1>
+      <p>Escolha o recipiente, monte o açaí do seu jeito e envie o pedido pelo WhatsApp. Aberto todos os dias, das ${escapar(BD.loja.abre)} às ${escapar(BD.loja.fecha)}.</p>
+      <div class="acoes"><a class="btn" href="#recipientes" data-rolar="recipientes">Montar meu açaí</a>${validos.length?'<a class="btn claro" href="#combos" data-rolar="combos">Ver combos prontos</a>':""}</div>
+    </div>
+    <img class="heroi" src="img/heroi.webp" alt="Copo de açaí com banana e morango" width="554" height="500">
+  </div></div>
   <div class="wrap">
-    <section class="bloco" id="recipientes"><h2>Recipientes</h2><p class="suave">Escolha o tamanho para começar a montar.</p>
-      <div class="grade">${BD.tamanhos.map(t=>`<article class="combo"><div class="mini-copo">${miniaturaCopo({foto:t.foto,nome:t.nome,ml:t.ml})}</div><div class="corpo-cartao"><h3>${escapar(t.nome)}</h3><p class="suave">${t.ml} ml (${String(t.ml/1000).replace(".",",")} L)${t.desc?". "+escapar(t.desc):""}</p><div class="pe"><span class="preco">${formatarReais(t.preco)}</span><button class="btn mini" data-recipiente="${escapar(t.id)}">Escolher</button></div></div></article>`).join("")}</div></section>
-    ${promos.length?`<section class="bloco" id="promocoes"><h2>Combos em promoção</h2><div class="grade">${promos.map(cartaoCombo).join("")}</div></section>`:""}
-    ${comuns.length?`<section class="bloco" id="combos"><h2>Combos prontos</h2><p class="suave">Toque em um para ver o copo. Dá para mudar tudo.</p><div class="grade">${comuns.map(cartaoCombo).join("")}</div></section>`:""}
-    <section class="bloco"><h2>O que vai no recipiente</h2><div class="cardapio-completo">${grupos.map(([n,l])=>`<h3>${n}</h3><div class="lista">${l.map(p=>`<div class="linha-item">${figura(p)}<div><b>${escapar(p.nome)}</b>${p.esgotado?'<br><span class="suave">Esgotado hoje</span>':""}</div></div>`).join("")}</div>`).join("")}</div></section>
+    <section class="bloco" id="recipientes"><div class="titulo-sec">${ICONE_COPO}<div><h2>Recipientes</h2><p class="suave">Escolha o tamanho para começar a montar.</p></div></div>
+      <div class="grade">${BD.tamanhos.map(t=>`<article class="combo recip"><span class="ml">${t.ml}<small>ml</small></span><div class="mini-copo">${t.foto?miniaturaCopo({foto:t.foto,nome:t.nome,ml:t.ml}):`<img class="copo-padrao" src="img/copo-${t.ml>400?"m":"p"}.webp" alt="" loading="lazy">`}</div><div class="corpo-cartao"><h3>${escapar(t.nome)}</h3><p class="suave">${t.ml} ml (${String(t.ml/1000).replace(".",",")} L)${t.desc?". "+escapar(t.desc):""}</p><span class="preco">${formatarReais(t.preco)}</span><button class="btn" data-recipiente="${escapar(t.id)}">${ICONE_CARRINHO}Escolher</button></div></article>`).join("")}</div></section>
+    ${promos.length?`<section class="bloco" id="promocoes"><div class="titulo-sec">${ICONE_COPO}<h2>Combos em promoção</h2></div><div class="grade">${promos.map(cartaoCombo).join("")}</div></section>`:""}
+    ${comuns.length?`<section class="bloco" id="combos"><div class="titulo-sec">${ICONE_COPO}<div><h2>Combos prontos</h2><p class="suave">Toque em um para ver o copo. Dá para mudar tudo.</p></div></div><div class="grade">${comuns.map(cartaoCombo).join("")}</div></section>`:""}
+    <section class="bloco"><div class="titulo-sec">${ICONE_COPO}<h2>O que vai no recipiente</h2></div><div class="cardapio-completo">${grupos.map(([n,l])=>`<h3>${n}</h3><div class="lista">${l.map(p=>`<div class="linha-item">${figura(p)}<div><b>${escapar(p.nome)}</b>${p.esgotado?'<br><span class="suave">Esgotado hoje</span>':""}</div></div>`).join("")}</div>`).join("")}</div></section>
     ${ultimo?`<div class="cartao"><h3>Pedir de novo</h3><p class="suave">${ultimo.copos?ultimo.copos.map(c=>c.qtd+"x "+tam(c.tam).ml+" ml").join(", "):""} no pedido #${escapar(ultimo.codigo)}</p><p style="margin-top:10px"><button class="btn mini" id="repetir">Colocar na sacola</button></p></div>`:""}
     <section class="bloco"><h2>Os mais pedidos</h2>
       <div class="lista">${destaques.map(p=>`<div class="linha-item">${figura(p)}<div><b>${escapar(p.nome)}</b><br><span class="suave">${p.esgotado?"Esgotado hoje":escapar(p.desc||CATS[p.cat])}</span></div><span class="preco">${formatarReais(p.preco)}</span></div>`).join("")}</div>
