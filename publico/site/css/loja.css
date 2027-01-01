@@ -168,3 +168,8 @@ footer .suave{color:#E3D2EC}
 .seta.ant{left:-10px}.seta.prox{right:-10px}
 @media (hover:hover) and (min-width:700px){.seta:not([hidden]){display:flex}}
 .recip .copo-padrao{-webkit-mask-image:radial-gradient(ellipse 62% 60% at 50% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 62% 60% at 50% 50%,#000 70%,transparent 100%)}
+
+/* abas da sacola */
+.abas-sacola{display:flex;gap:6px;background:#fff;border-radius:999px;padding:4px;box-shadow:var(--sombra);margin:10px 0 16px;width:max-content;max-width:100%}
+.abas-sacola button{border:0;background:none;border-radius:999px;min-height:42px;padding:0 18px;font-weight:700;color:var(--acai)}
+.abas-sacola button[aria-selected=true]{background:var(--acai);color:#fff}

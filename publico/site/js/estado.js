@@ -21,7 +21,7 @@ let dadosProntos = !!(cardapioGuardado && cardapioGuardado.tamanhos && cardapioG
 let BD = normalizar(dadosProntos ? cardapioGuardado : {});
 let cliente = { ...CLIENTE_VAZIO, ...ler("cliente", {}) };
 let sacola = ler("sacola", []), favoritos = ler("favoritos", []), pedidos = ler("pedidos", []);
-let frete = null, freteErro = "", freteBuscando = false, gps = null, usarBairro = false, freteVez = 0, copo = null, passo = 0, editando = -1, cupom = "", pagamento = "pix", troco = "";
+let abaSacola = "sacola", frete = null, freteErro = "", freteBuscando = false, gps = null, usarBairro = false, freteVez = 0, copo = null, passo = 0, editando = -1, cupom = "", pagamento = "pix", troco = "";
 const prod = (id) => BD.produtos.find((p) => p.id === id);
 const tam = (id) => BD.tamanhos.find((t) => t.id === id) || BD.tamanhos[0];
 const disponivel = (p) => p && p.ativo && !p.esgotado;

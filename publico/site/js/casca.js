@@ -13,6 +13,7 @@ function mostrar(){
   if(window.ScrollTrigger)ScrollTrigger.getAll().forEach(t=>t.kill());
   if(animacao)animacao.killTweensOf(".flutua");
   const r=location.hash.slice(1)||"inicio";
+  if(r!=="carrinho")abaSacola="sacola";
   if(!dadosProntos)return telaCarregando();
   {const antes=sacola.length;
     sacola=sacola.filter(c=>acharId(BD.tamanhos,c.tam)&&prod(c.base));sacola.forEach(c=>c.itens=c.itens.filter(prod));

@@ -1,7 +1,8 @@
 /* Sacola: copos, entrega, pagamento, cupom e contas. */
 function telaCarrinho(){
-  if(!sacola.length){areaPrincipal.innerHTML=`<div class="wrap estreito vazio"><h2>Sua sacola está vazia</h2><p style="margin:10px 0 20px">Escolha um recipiente ou um combo no cardápio.</p><button class="btn manga" data-ir="inicio">Voltar ao cardápio</button></div>`;return}
-  areaPrincipal.innerHTML=`<div class="wrap estreito"><button class="voltar" data-ir="inicio">← Voltar ao cardápio</button><h2>Sua sacola</h2>
+  if(abaSacola==="antigos")return telaPedirDeNovo();
+  if(!sacola.length){areaPrincipal.innerHTML=`<div class="wrap estreito vazio">${abasSacola()}<h2>Sua sacola está vazia</h2><p style="margin:10px 0 20px">Escolha um recipiente ou um combo no cardápio.</p><button class="btn manga" data-ir="inicio">Voltar ao cardápio</button></div>`;ligarAbasSacola();return}
+  areaPrincipal.innerHTML=`<div class="wrap estreito"><button class="voltar" data-ir="inicio">← Voltar ao cardápio</button>${abasSacola()}<h2>Sua sacola</h2>
    ${sacola.map((c,i)=>`<article class="cartao copo-linha">${miniaturaCopo({foto:(c.combo&&(acharId(BD.combos,c.combo)||{}).foto)||tam(c.tam).foto,nome:tam(c.tam).nome,base:c.base,itens:c.itens,ml:tam(c.tam).ml})}<div class="info">
      <b>${c.apelido?escapar(c.apelido)+": ":""}Açaí ${tam(c.tam).ml} ml</b> <span class="preco">${formatarReais(detalhar(c).total*c.qtd)}</span>
      <p class="suave">${escapar([prod(c.base)?.nome,...nomes(c)].filter(Boolean).join(", "))}${c.semPo?". Sem leite em pó":""}${c.colher?"":". Sem colher"}${c.obs?". "+escapar(c.obs):""}</p>
@@ -37,6 +38,7 @@ function telaCarrinho(){
     modoAtual=cliente.modo;atual()});
   atualSacola=()=>{mostrarFrete();atual()};
   extra(); cupons(); mostrarFrete(); atual(); atualizarTopo();
+  ligarAbasSacola();
   buscarTodos("[data-q]").forEach(b=>b.onclick=()=>{const [i,n]=b.dataset.q.split(":").map(Number);sacola[i].qtd=Math.min(20,Math.max(1,sacola[i].qtd+n));redesenharSacola()});
   buscarTodos("[data-editar]").forEach(b=>b.onclick=()=>{const i=+b.dataset.editar;novoCopo(sacola[i]);editando=i;passo=0;ir("montar")});
   buscarTodos("[data-dup]").forEach(b=>b.onclick=()=>{sacola.push(copiarProfundo(sacola[+b.dataset.dup]));redesenharSacola();avisar("Copo duplicado")});

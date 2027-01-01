@@ -111,6 +111,17 @@ try {
   const m2 = await p.textContent("pre");
   conferir("mapa do pedido usa a localização", /query=-10\.2/.test(m2) && /3 km/.test(m2), m2);
 
+  // aba "Pedir de novo" na sacola
+  p = await pagina(); await p.goto(srv.loja); await p.waitForSelector("[data-recipiente]");
+  conferir("início não tem mais o cartão Pedir de novo", (await p.locator("#repetir").count()) === 0);
+  await p.click(".sacola"); await p.click("[data-aba=antigos]");
+  conferir("aba mostra pedidos antigos (sem nenhum, explica)", /Pedir de novo/.test(await p.textContent("h2")));
+  await p.evaluate(() => localStorage.setItem("acai.pedidos", JSON.stringify([{ codigo: "ABCDE", hora: new Date().toISOString(), copos: [{ tam: "m", base: "trad", itens: [], semPo: false, colher: true, obs: "", apelido: "", qtd: 2 }] }])));
+  await p.goto(srv.loja); await p.waitForSelector("[data-recipiente]"); await p.click(".sacola"); await p.click("[data-aba=antigos]");
+  conferir("aba lista o pedido antigo", /#ABCDE/.test(await p.textContent("article.cartao")));
+  await p.click("[data-refazer]"); await p.waitForSelector("#finalizar");
+  conferir("refazer coloca 2 copos na sacola e volta para a aba Sacola", (await p.textContent("#qtd-sacola")) === "2" && /Sua sacola/.test(await p.textContent("h2")));
+
   conferir("nenhum erro no navegador (inclui bloqueios de segurança)", erros.length === 0, erros.join(" | "));
 } finally {
   rede.restaurar(); await navegador.close(); srv.parar();

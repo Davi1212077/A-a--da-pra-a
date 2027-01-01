@@ -20,7 +20,6 @@ function telaInicio(){
   let destaques=["morango","pacoca","leitepo","avela","granola","banana"].map(prod).filter(p=>p&&p.ativo);
   if(!destaques.length)destaques=BD.produtos.filter(p=>p.cat!=="base"&&p.ativo).slice(0,6);
   const validos=BD.combos.filter(comboOk), promos=validos.filter(c=>c.promo), comuns=validos.filter(c=>!c.promo);
-  const ultimo=pedidos[pedidos.length-1];
   const favs=favoritos.map(prod).filter(disponivel);
   const grupos=[...Object.entries(TIPOS_BASE).map(([k,n])=>[n,BD.produtos.filter(p=>p.cat==="base"&&p.ativo&&tipoBase(p)===k)]),
     ...["fruta","complemento","calda","extra"].map(k=>[CATS[k],BD.produtos.filter(p=>p.cat===k&&p.ativo)])].filter(g=>g[1].length);
@@ -40,7 +39,6 @@ function telaInicio(){
     ${promos.length?`<section class="bloco" id="promocoes"><div class="titulo-sec">${ICONE_COPO}<h2>Combos em promoção</h2></div><div class="grade">${promos.map(cartaoCombo).join("")}</div></section>`:""}
     ${comuns.length?`<section class="bloco" id="combos"><div class="titulo-sec">${ICONE_COPO}<div><h2>Combos prontos</h2><p class="suave">Toque em um para ver o copo. Dá para mudar tudo.</p></div></div><div class="grade">${comuns.map(cartaoCombo).join("")}</div></section>`:""}
     <section class="bloco"><div class="titulo-sec">${ICONE_COPO}<h2>O que vai no recipiente</h2></div><div class="cardapio-completo">${grupos.map(([n,l])=>`<h3>${n}</h3><div class="lista">${l.map(p=>`<div class="linha-item">${figura(p)}<div><b>${escapar(p.nome)}</b>${p.esgotado?'<br><span class="suave">Esgotado hoje</span>':""}</div></div>`).join("")}</div>`).join("")}</div></section>
-    ${ultimo?`<div class="cartao"><h3>Pedir de novo</h3><p class="suave">${ultimo.copos?ultimo.copos.map(c=>c.qtd+"x "+tam(c.tam).ml+" ml").join(", "):""} no pedido #${escapar(ultimo.codigo)}</p><p style="margin-top:10px"><button class="btn mini" id="repetir">Colocar na sacola</button></p></div>`:""}
     <section class="bloco"><h2>Os mais pedidos</h2>
       <div class="lista">${destaques.map(p=>`<div class="linha-item">${figura(p)}<div><b>${escapar(p.nome)}</b><br><span class="suave">${p.esgotado?"Esgotado hoje":escapar(p.desc||CATS[p.cat])}</span></div><span class="preco">${formatarReais(p.preco)}</span></div>`).join("")}</div>
     </section>
@@ -61,11 +59,6 @@ function telaInicio(){
   });
   buscarTodos("[data-recipiente]").forEach(b=>b.onclick=()=>{novoCopo();copo.tam=b.dataset.recipiente;ir("montar")});
   buscarTodos("[data-combo]").forEach(b=>b.onclick=()=>{novoCopo(copoDoCombo(acharId(BD.combos,b.dataset.combo)));ir("montar")});
-  if(ultimo&&ultimo.copos)buscar("#repetir").onclick=()=>{
-    const ok=copiarProfundo(ultimo.copos).filter(c=>acharId(BD.tamanhos,c.tam)&&disponivel(prod(c.base)));
-    ok.forEach(c=>c.itens=c.itens.filter(i=>disponivel(prod(i))));
-    if(!ok.length)return avisar("Os itens desse pedido estão esgotados");
-    sacola.push(...ok);ir("carrinho")};
   buscarTodos("[data-rolar]").forEach(a=>a.onclick=e=>{e.preventDefault();const alvo=buscar("#"+a.dataset.rolar);if(alvo)alvo.scrollIntoView({behavior:"smooth",block:"start"})});
 }
 
