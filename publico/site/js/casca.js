@@ -10,6 +10,7 @@ function atualizarTopo(){
 }
 function ir(rota){if(location.hash==="#"+rota)mostrar();else location.hash=rota}
 function mostrar(){
+  clearInterval(relogioPix);
   if(window.ScrollTrigger)ScrollTrigger.getAll().forEach(t=>t.kill());
   if(animacao)animacao.killTweensOf(".flutua");
   const r=location.hash.slice(1)||"inicio";
@@ -22,6 +23,7 @@ function mostrar(){
   atualizarTopo(); scrollTo({top:0,behavior:"instant"});
   if(r==="montar"){if(!copo)novoCopo();telaMontar()}
   else if(r==="carrinho")telaCarrinho();
+  else if(r==="pix")retomarPix();
   else telaInicio();
 }
 addEventListener("hashchange",mostrar);

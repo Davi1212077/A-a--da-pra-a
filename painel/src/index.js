@@ -2,7 +2,7 @@
    e todas as ações exigem login (sessão) além do Access. */
 import { garantirBanco } from "../../servidor/banco.js";
 import { lerCardapio, gravarCardapio, validarDados, lerConfig, gravarConfig, fotosUsadas } from "../../servidor/cardapio.js";
-import { listarPedidos, marcarUsado } from "../../servidor/pedidos.js";
+import { listarPedidos, marcarUsado, confirmarPagamento } from "../../servidor/pedidos.js";
 import { servirFoto, salvarFoto, LIMITE_FOTO } from "../../servidor/fotos.js";
 import { limitar, zerarLimite, registrar } from "../../servidor/seguranca.js";
 import { acessoPermitido, accessLigado } from "../../servidor/access.js";
@@ -102,6 +102,11 @@ async function rotear(request, env) {
     return (await marcarUsado(DB, dados.codigo)) ? json({ ok: true }) : erro("Pedido não encontrado.", 404);
   }
 
+  if (caminho === "/api/pedidos/pago" && metodo === "POST") {
+    const { dados, erro: p } = await lerCorpoJson(request, 500); if (p) return erro(p);
+    return (await confirmarPagamento(DB, dados.codigo)) ? json({ ok: true }) : erro("Pedido não encontrado ou sem Pix.", 404);
+  }
+
   if (caminho === "/api/registros" && metodo === "GET") {
     const r = await DB.prepare("SELECT hora, tipo, ip, detalhe FROM registros ORDER BY id DESC LIMIT 50").all();
     return json({ ok: true, registros: r.results });
@@ -112,7 +117,7 @@ async function rotear(request, env) {
     let r2 = true;
     try { await env.FOTOS.list({ limit: 1 }); } catch (e) { r2 = false; }
     return json({ ok: true, d1: true, r2, access: { ligado: accessLigado(env) },
-      mapa: { configurado: !!c.mapaUrl, ligado: c.mapaOk === "sim" }, turnstile: { chave: !!c.turnstileChave, segredo: !!env.TURNSTILE_SECRET } });
+      mapa: { configurado: !!c.mapaUrl, ligado: c.mapaOk === "sim" }, turnstile: { chave: !!c.turnstileChave, segredo: !!env.TURNSTILE_SECRET }, pixAuto: !!env.MERCADOPAGO_TOKEN });
   }
 
   if (caminho === "/api/mapa/codigo" && metodo === "GET") {

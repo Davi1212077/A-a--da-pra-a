@@ -26,6 +26,7 @@ function telaInicio(){
     ...["fruta","complemento","calda","extra"].map(k=>[CATS[k],BD.produtos.filter(p=>p.cat===k&&p.ativo)])].filter(g=>g[1].length);
   areaPrincipal.innerHTML=`
   ${BD.loja.banner?`<p class="banner">${escapar(BD.loja.banner)}</p>`:""}
+  ${ler("pixpendente",null)?`<p class="banner pendente">Você tem um pagamento Pix em andamento. <a href="#pix">Continuar</a></p>`:""}
   <div class="abertura"><img class="heroi" src="img/heroi.webp" alt="Copo de açaí com banana e morango" width="574" height="552">
     <div class="wrap topo"><div class="texto-abertura"><h1><span class="nome1">${escapar(BD.loja.nome.split(" ")[0])}</span><span class="nome2">${escapar(BD.loja.nome.split(" ").slice(1).join(" "))}</span></h1></div></div>
     <div class="wrap resto"><div class="texto-abertura">

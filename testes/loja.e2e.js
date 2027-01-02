@@ -63,10 +63,13 @@ try {
     codigoPix.includes("davibarreto1389@gmail.com") && codigoPix.includes("54" + String((totalPix / 100).toFixed(2)).length.toString().padStart(2, "0") + (totalPix / 100).toFixed(2)) && codigoPix.slice(-4) === crc16Pix(codigoPix.slice(0, -4)), codigoPix);
   conferir("Pix: mostra o valor do pedido", (await p.textContent(".pix-valor")).replace(/\D/g, "") === String(totalPix));
   await p.screenshot({ path: "/tmp/loja-pix.png", fullPage: true });
-  conferir("Pix: ainda não abriu o WhatsApp (sem mensagem na tela)", (await p.locator("pre").count()) === 0);
+  conferir("Pix: botão do WhatsApp trancado até pagar", (await p.locator("#ja-paguei").count()) === 0 && await p.locator("#pix-acao button[disabled]").count() === 1);
+  await srv.env.DB.prepare("UPDATE pedidos SET pago = 1").run(); // a loja confirmou
+  await p.waitForSelector("#ja-paguei", { timeout: 15000 });
+  conferir("Pix: depois de confirmado, o botão libera", /Pagamento confirmado/.test(await p.textContent("#pix-estado")));
   await p.click("#ja-paguei"); await p.waitForSelector("#copia");
   const msg = await p.textContent("pre");
-  conferir("mensagem diz que o Pix foi pago para conferir", /Pix \(cliente avisou/.test(msg), msg);
+  conferir("mensagem diz que o Pix foi pago e confirmado", /Pix PAGO \(confirmado pela loja\)/.test(msg), msg);
   conferir("mensagem tem CEP, rua, número, referência e mapa", msg.includes("77000-000") && msg.includes("Rua A, 10") && msg.includes("perto da praça") && msg.includes("google.com/maps"), msg);
   conferir("nome com HTML aparece como texto", msg.includes("Ana <b>"));
   const total = Number(msg.match(/Total: R\$ ([\d,]+)/)[1].replace(",", "."));
@@ -106,8 +109,13 @@ try {
   conferir("frete por distância: 3 km = R$ 7,00 e total atualizado", (await p.textContent("#contas")).includes("7,00"));
   await p.click("#gps"); await p.waitForSelector("text=Pela sua localização");
   await p.click("#finalizar"); await p.waitForSelector(".pix-qr svg");
-  await p.click("#sem-pix"); await p.waitForSelector("#copia");
-  conferir("sem pagar agora: mensagem avisa que o Pix não foi pago", /ainda não pago/.test(await p.textContent("pre")));
+  conferir("segundo pedido Pix também fica trancado", await p.locator("#pix-acao button[disabled]").count() === 1);
+  await p.click("[data-ir=inicio], .marca"); await p.waitForSelector("[data-recipiente]");
+  conferir("voltando ao início aparece o aviso de Pix em andamento", await p.locator(".banner.pendente").count() === 1);
+  await p.click(".banner.pendente a"); await p.waitForSelector(".pix-qr svg");
+  await srv.env.DB.prepare("UPDATE pedidos SET pago = 2").run(); await p.waitForSelector("#ja-paguei", { timeout: 15000 });
+  await p.click("#ja-paguei"); await p.waitForSelector("#copia");
+  conferir("pago pelo sistema: mensagem diz confirmado pelo sistema", /confirmado pelo sistema/.test(await p.textContent("pre")));
   const m2 = await p.textContent("pre");
   conferir("mapa do pedido usa a localização", /query=-10\.2/.test(m2) && /3 km/.test(m2), m2);
 

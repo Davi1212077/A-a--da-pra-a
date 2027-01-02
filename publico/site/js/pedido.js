@@ -33,7 +33,7 @@ function textoFinalizar() { return usaPix() ? "Finalizar e pagar com Pix" : "Fin
 
 function descreverPagamento(total) {
   const troco_ = paraCentavos(troco);
-  return pagamento === "pix" ? (usaPix() ? "Pix (cliente avisou que pagou, conferir no banco)" : "Pix") : pagamento === "cartao" ? "Cartão na entrega" : "Dinheiro" + (troco_ > total ? `, troco para ${formatarReais(troco_)}` : ", sem troco");
+  return pagamento === "pix" ? (usaPix() ? "Pix (aguardando confirmação do pagamento)" : "Pix") : pagamento === "cartao" ? "Cartão na entrega" : "Dinheiro" + (troco_ > total ? `, troco para ${formatarReais(troco_)}` : ", sem troco");
 }
 
 function finalizar(e) {
@@ -59,13 +59,13 @@ function finalizar(e) {
   }
   botao.dataset.enviando = "1"; botao.textContent = "Registrando seu pedido...";
   const cli = copiarProfundo(cliente), antes = k.total, copos = copiarProfundo(sacola);
-  chamarServidor("/api/pedido", { copos, modo: cli.modo, cupom, usarBairro, turnstile: fichaTurnstile,
+  chamarServidor("/api/pedido", { copos, modo: cli.modo, cupom, pagamento: usaPix() ? "pix" : pagamento, usarBairro, turnstile: fichaTurnstile,
     endereco: { cep: cli.cep, bairro: cli.bairro, rua: cli.rua, numero: cli.numero, semNumero: cli.semNumero, cidade: cli.cidade, referencia: cli.ref },
     local: { lat: gps ? gps.lat : null, lng: gps ? gps.lng : null } }).then((r) => {
     const pixAtivo = usaPix(), p = { lat: gps?.lat, lng: gps?.lng, ...r, cliente: cli, pagamento: descreverPagamento(r.total) }, texto = mensagem(p);
     pedidos.push({ codigo: r.codigo, hora: new Date().toISOString(), copos }); pedidos = pedidos.slice(-30); gravar("pedidos", pedidos);
     sacola = []; cupom = ""; troco = ""; atualizarTopo();
-    if (pixAtivo) telaPix(p, texto, linkZap(texto)); else telaEnviado(p, texto, linkZap(texto));
+    if (pixAtivo && r.pix) telaPix(p, texto); else telaEnviado(p, texto, linkZap(texto));
     if (r.total !== antes) avisar("O preço foi atualizado. Confira o total na mensagem");
   }).catch((x) => {
     delete botao.dataset.enviando; botao.textContent = textoFinalizar();

@@ -22,7 +22,7 @@ const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x
 
 teste("sem login, nenhuma ação do painel funciona", async () => {
   const env = await criarAmbiente();
-  const rotas = [["/api/dados", "GET"], ["/api/dados", "PUT"], ["/api/foto", "POST"], ["/api/pedidos", "GET"], ["/api/pedidos/usar", "POST"], ["/api/registros", "GET"],
+  const rotas = [["/api/dados", "GET"], ["/api/dados", "PUT"], ["/api/foto", "POST"], ["/api/pedidos", "GET"], ["/api/pedidos/usar", "POST"], ["/api/pedidos/pago", "POST"], ["/api/registros", "GET"],
     ["/api/saude", "GET"], ["/api/mapa/codigo", "GET"], ["/api/mapa/salvar", "POST"], ["/api/mapa/testar", "POST"], ["/api/mapa/ligar", "POST"], ["/api/senha/trocar", "POST"], ["/api/sair", "POST"]];
   for (const [c, m] of rotas) igual((await chamar(env, c, { metodo: m, corpo: m === "GET" ? undefined : {} })).status, 401, c);
   const estado = await (await chamar(env, "/api/estado")).json();
@@ -230,4 +230,15 @@ teste("sem Access ligado o painel avisa (mas ainda exige a senha)", async () => 
   const env = await criarAmbiente(); const cookie = await entrar(env);
   igual((await (await chamar(env, "/api/saude", { cookie })).json()).access.ligado, false);
   igual((await (await chamar(env, "/api/estado")).json()).access, false);
+});
+
+teste("pedidos: o dono confirma o Pix e a lista mostra pago", async () => {
+  const env = await criarAmbiente(); const cookie = await entrar(env);
+  const loja = (await import("../publico/src/index.js")).default;
+  const pedido = await (await loja.fetch(new Request("https://loja.exemplo/api/pedido", { method: "POST", headers: { "CF-Connecting-IP": "4.4.4.4" },
+    body: JSON.stringify({ copos: [{ tam: "p", base: "trad", itens: [], qtd: 1 }], modo: "retirada", pagamento: "pix" }) }), env)).json();
+  igual((await (await chamar(env, "/api/pedidos", { cookie })).json()).pedidos[0].pix, "aguardando");
+  igual((await chamar(env, "/api/pedidos/pago", { corpo: { codigo: "ZZZZZ" }, cookie })).status, 404);
+  igual((await chamar(env, "/api/pedidos/pago", { corpo: { codigo: pedido.codigo }, cookie })).status, 200);
+  igual((await (await chamar(env, "/api/pedidos", { cookie })).json()).pedidos[0].pix, "pago");
 });

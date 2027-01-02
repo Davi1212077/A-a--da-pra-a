@@ -273,3 +273,4 @@ pre{border-radius:18px}
   .abertura .acoes .btn{padding-inline:26px;white-space:nowrap}
   .abertura .texto-abertura{max-width:calc(var(--r)*640)}
 }
+.banner.pendente{background:#B8500C}.banner.pendente a{color:#fff;font-weight:800}

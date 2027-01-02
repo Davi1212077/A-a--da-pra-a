@@ -5,6 +5,7 @@ import enderecos from "../compartilhado/endereco.js";
 import { lerCardapio } from "./cardapio.js";
 import { calcularFrete } from "./mapa.js";
 import { dataHoje, limpo } from "./utilitarios.js";
+import { mercadoPagoLigado, criarPixMP, pixPagoMP } from "./mercadopago.js";
 
 const { acharId, precoCopo } = precos;
 const { cupomValendo, descontoCupom } = cupons;
@@ -18,7 +19,7 @@ function sortearCodigo() {
   return [...sorteio].map((n) => LETRAS[n % LETRAS.length]).join("");
 }
 
-export async function criarPedido(DB, q) {
+export async function criarPedido(DB, q, env = {}) {
   const d = await lerCardapio(DB, "completo");
   if (!d.produtos.length) return falha("Loja ainda não configurada.", 503);
   if (!Array.isArray(q.copos) || !q.copos.length || q.copos.length > 30) return falha("Sacola inválida.");
@@ -77,11 +78,15 @@ export async function criarPedido(DB, q) {
   const total = subtotal - desconto + taxa;
   const guardar = d.loja.diasGuardarEndereco > 0 ? enderecoTexto : null;
 
+  // Pix só libera o WhatsApp depois de pago: o pedido nasce "aguardando" e guarda um segredo para o cliente consultar.
+  const exigePix = q.pagamento === "pix" && !!String(d.loja.pix || "").trim();
+  const segredo = exigePix ? [...crypto.getRandomValues(new Uint8Array(12))].map((n) => n.toString(16).padStart(2, "0")).join("") : "";
+
   let codigo = "";
   for (let tentativa = 0; tentativa < 6 && !codigo; tentativa++) {
     const sorteado = sortearCodigo();
-    const r = await DB.prepare(`INSERT OR IGNORE INTO pedidos (codigo, hora, bairro, itens, subtotal, desconto, entrega, total, usado, distancia, endereco)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`).bind(sorteado, new Date().toISOString(), bairro, linhas.join("\n"), subtotal, desconto, taxa, total, km, guardar).run();
+    const r = await DB.prepare(`INSERT OR IGNORE INTO pedidos (codigo, hora, bairro, itens, subtotal, desconto, entrega, total, usado, distancia, endereco, segredo)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`).bind(sorteado, new Date().toISOString(), bairro, linhas.join("\n"), subtotal, desconto, taxa, total, km, guardar, segredo).run();
     if (r.meta && r.meta.changes === 1) codigo = sorteado;
   }
   if (!codigo) return falha("Não consegui registrar agora. Tente de novo.", 503);
@@ -90,13 +95,43 @@ export async function criarPedido(DB, q) {
   const limite = new Date(Date.now() - Math.max(1, d.loja.diasGuardarEndereco) * 86400000).toISOString();
   await DB.prepare("UPDATE pedidos SET endereco = NULL WHERE endereco IS NOT NULL AND hora < ?").bind(limite).run();
 
+  let pix = null;
+  if (exigePix) {
+    pix = { segredo, auto: false, copia: "" };
+    if (mercadoPagoLigado(env) && total > 0) {
+      const mp = await criarPixMP(env, { codigo, centavos: total, nome: d.loja.nome });
+      if (mp) { await DB.prepare("UPDATE pedidos SET mp_id = ? WHERE codigo = ?").bind(mp.id, codigo).run(); pix.auto = true; pix.copia = mp.copia; }
+    }
+  }
   return { status: 200, corpo: { ok: true, codigo, linhas, sub: subtotal, desc: desconto, cupom: desconto ? cp.codigo : "", taxa, total, km,
-    lat: local ? local.lat : null, lng: local ? local.lng : null } };
+    lat: local ? local.lat : null, lng: local ? local.lng : null, pix } };
 }
 
 export async function listarPedidos(DB) {
-  const r = await DB.prepare("SELECT codigo, hora, bairro, itens, total, usado, endereco FROM pedidos ORDER BY hora DESC LIMIT 200").all();
-  return r.results.map((p) => ({ codigo: p.codigo, hora: p.hora, bairro: p.bairro, linhas: p.itens.split("\n"), total: p.total, usado: !!p.usado, endereco: p.endereco || "" })).reverse();
+  const r = await DB.prepare("SELECT codigo, hora, bairro, itens, total, usado, endereco, pago, segredo FROM pedidos ORDER BY hora DESC LIMIT 200").all();
+  return r.results.map((p) => ({ codigo: p.codigo, hora: p.hora, bairro: p.bairro, linhas: p.itens.split("\n"), total: p.total, usado: !!p.usado, endereco: p.endereco || "",
+    pix: p.segredo ? (p.pago ? "pago" : "aguardando") : "" })).reverse();
+}
+
+// A loja confirma o Pix na mão (viu o dinheiro no banco).
+export async function confirmarPagamento(DB, codigo) {
+  const r = await DB.prepare("UPDATE pedidos SET pago = 1 WHERE codigo = ? AND segredo <> ''").bind(String(codigo)).run();
+  return r.meta && r.meta.changes === 1;
+}
+
+// O cliente pergunta "já foi pago?". Só responde a quem tem o segredo do pedido.
+export async function situacaoPagamento(DB, env, codigo, segredo) {
+  const p = await DB.prepare("SELECT codigo, total, pago, segredo, mp_id, checado FROM pedidos WHERE codigo = ?").bind(String(codigo || "")).first();
+  if (!p || !p.segredo || String(segredo || "") !== p.segredo) return { ok: false };
+  if (p.pago) return { ok: true, pago: true, por: p.pago === 2 ? "sistema" : "loja" };
+  if (p.mp_id && mercadoPagoLigado(env) && Date.now() - p.checado >= 3000) {
+    await DB.prepare("UPDATE pedidos SET checado = ? WHERE codigo = ?").bind(Date.now(), p.codigo).run();
+    if (await pixPagoMP(env, { id: p.mp_id, codigo: p.codigo, centavos: p.total })) {
+      await DB.prepare("UPDATE pedidos SET pago = 2 WHERE codigo = ? AND pago = 0").bind(p.codigo).run();
+      return { ok: true, pago: true, por: "sistema" };
+    }
+  }
+  return { ok: true, pago: false };
 }
 
 export async function marcarUsado(DB, codigo) {

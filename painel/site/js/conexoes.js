@@ -23,6 +23,7 @@ function passoCloudflare() {
   <div class="tarefa" style="margin-top:10px"><div><b>Proteção Access: ${marca(saude.access.ligado)}</b>
     ${saude.access.ligado ? "" : '<span class="suave">No Cloudflare: Zero Trust → Access → Applications → adicione o endereço deste painel, permita só o seu e-mail e copie o "Application Audience (AUD)" e o nome da equipe para as variáveis ACCESS_AUD e ACCESS_TEAM do painel. O LEIA-ME mostra com fotos de onde clicar.</span>'}</div></div>
   <div class="tarefa" style="margin-top:10px"><div><b>Turnstile (anti-robô, opcional): ${saude.turnstile.chave && saude.turnstile.segredo ? marca(true) : '<span class="suave">desligado</span>'}</b></div></div>
+  <div class="tarefa" style="margin-top:10px"><div><b>Pix com confirmação automática (Mercado Pago, opcional): ${saude.pixAuto ? marca(true) : '<span class="suave">desligado. A loja confirma o Pix na mão, na aba Pedidos.</span>'}</b></div></div>
   <button class="btn" style="margin-top:16px" data-ir-passo="1">Continuar para o mapa</button> <button class="btn claro mini" id="conferir-de-novo">Conferir de novo</button>`;
 }
 function passoMapa() {

@@ -105,8 +105,12 @@ Dois aplicativos, gerados pelo GitHub (sem instalar nada no computador):
 
 ## Pagamento com Pix (QR code)
 
-- Quando o cliente escolhe **Pix**, depois de registrar o pedido aparece uma tela com o **QR code já com o valor** e o "copia e cola". Só depois de pagar ele toca em **"Já paguei, enviar no WhatsApp"**.
-- A chave Pix é a que está em **Painel → Loja → Chave Pix** (começa como `davibarreto1389@gmail.com`). Se esse campo ficar vazio, o Pix volta a ser só um aviso e o pedido vai direto para o WhatsApp.
-- O valor vem do servidor (o cliente não consegue mudar). O código do pedido vai junto no Pix (campo "txid", ex.: `ACAILWBVR`) para você achar o pagamento no extrato.
-- **Importante:** esse Pix é "estático". O banco **não avisa o site** que o dinheiro entrou. A mensagem do WhatsApp diz "Pix (cliente avisou que pagou, conferir no banco)": confira no app do seu banco antes de preparar.
-- Arquivos: `compartilhado/pix.js` (monta o código e o CRC), `compartilhado/qr.js` (desenha o QR, sem internet), `publico/site/js/pedido_apoio.js` (`telaPix`).
+- Quando o cliente escolhe **Pix**, depois de registrar o pedido aparece o **QR code já com o valor** e o "copia e cola". O botão **Enviar pelo WhatsApp fica travado** até o pagamento ser confirmado. Quando confirma, a tela mostra "Pagamento confirmado!" e o botão libera.
+- A chave Pix é a que está em **Painel → Loja → Chave Pix** (começa como `davibarreto1389@gmail.com`). Se esse campo ficar vazio, o Pix vira só um aviso e o pedido vai direto para o WhatsApp.
+- O valor vem do servidor (o cliente não consegue mudar). O código do pedido vai junto no Pix (ex.: `ACAILWBVR`).
+- **Como o pagamento é confirmado (2 jeitos):**
+  1. **Manual (já funciona, sem nada extra):** no **Painel → Pedidos**, o pedido aparece como "Aguardando Pix". Confira no app do banco e toque em **"Confirmar que recebi o Pix"**. Em até 4 segundos a tela do cliente libera o WhatsApp.
+  2. **Automático (opcional, Mercado Pago):** crie uma conta no Mercado Pago, pegue o *Access Token* de produção e cadastre no Cloudflare como **segredo** chamado `MERCADOPAGO_TOKEN`: Workers → `publico` → Settings → Variables and Secrets → Add → tipo **Secret**. **Nunca mande esse token em chat nem coloque no GitHub.** Com ele, o site gera o Pix pelo Mercado Pago e confirma sozinho quando o dinheiro cai (status aprovado, mesmo código e mesmo valor). O Painel → Conexões mostra se está ligado.
+- A mensagem do WhatsApp diz "Pix PAGO (confirmado pelo sistema/pela loja)". A fonte da verdade para você é o selo **"Pix pago"** no painel.
+- Se o cliente fechar a página, o Pix pendente fica guardado no navegador dele e aparece um aviso "Continuar" na tela inicial.
+- Arquivos: `compartilhado/pix.js`, `compartilhado/qr.js`, `servidor/mercadopago.js`, `servidor/pedidos.js` (`situacaoPagamento`, `confirmarPagamento`), `publico/site/js/pedido_apoio.js` (`telaPix`).

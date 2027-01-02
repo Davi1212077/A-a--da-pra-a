@@ -20,10 +20,15 @@ function desenharPedidos(filtro = "", mensagem = "") {
       <p class="suave">${escapar(dataCurta(p.hora))}${p.bairro ? " · " + escapar(p.bairro) : ""}</p>
       <ul>${p.linhas.map((l) => `<li>${escapar(l)}</li>`).join("")}</ul>
       ${p.endereco ? `<p style="margin-top:8px"><b>Entrega:</b> ${escapar(p.endereco)}</p>` : ""}
+      ${p.pix ? `<p style="margin-top:8px">${p.pix === "pago" ? '<span class="ok">Pix pago</span>' : '<b style="color:#B8500C">Aguardando Pix</b> <button class="btn mini" data-pago="' + escapar(p.codigo) + '">Confirmar que recebi o Pix</button>'}</p>` : ""}
       <div class="ctrl">${p.usado ? '<span class="ok">Atendido</span>' : `<button class="btn mini verde" data-atender="${escapar(p.codigo)}">Marcar como atendido</button>`}</div></article>`).join("")
       : '<p class="cartao suave">Nenhum pedido por aqui ainda. Quando um cliente enviar, ele aparece nesta lista.</p>'}`;
   buscar("#busca").oninput = (e) => { desenharPedidos(e.target.value, buscar("#mensagem").value); buscar("#busca").focus(); };
   buscar("#mensagem").oninput = (e) => { buscar("#resultado-conferencia").innerHTML = ""; clearTimeout(buscar("#mensagem")._t); buscar("#mensagem")._t = setTimeout(() => { const v = e.target.value; desenharPedidos(buscar("#busca").value, v); buscar("#mensagem").focus(); }, 400); };
+  buscarTodos("[data-pago]").forEach((b) => b.onclick = async () => {
+    try { await chamarServidor("pedidos/pago", { corpo: { codigo: b.dataset.pago } }); pedidos.find((p) => p.codigo === b.dataset.pago).pix = "pago"; desenharPedidos(buscar("#busca").value); avisar("Pix confirmado. O cliente já pode enviar o pedido."); }
+    catch (x) { avisar(x.message); }
+  });
   buscarTodos("[data-atender]").forEach((b) => b.onclick = async () => {
     try { await chamarServidor("pedidos/usar", { corpo: { codigo: b.dataset.atender } }); pedidos.find((p) => p.codigo === b.dataset.atender).usado = true; desenharPedidos(buscar("#busca").value); avisar("Pedido marcado como atendido."); }
     catch (x) { avisar(x.message); }

@@ -2,7 +2,7 @@
    ver o cardápio, consultar CEP e frete, e enviar pedido. Nenhuma função de administrador existe aqui. */
 import { garantirBanco } from "../../servidor/banco.js";
 import { lerCardapio } from "../../servidor/cardapio.js";
-import { criarPedido } from "../../servidor/pedidos.js";
+import { criarPedido, situacaoPagamento } from "../../servidor/pedidos.js";
 import { calcularFrete, buscarCep } from "../../servidor/mapa.js";
 import { servirFoto } from "../../servidor/fotos.js";
 import { limitar, registrar, verificarTurnstile } from "../../servidor/seguranca.js";
@@ -48,8 +48,15 @@ async function rotear(request, env) {
     const { dados, erro: problema } = await lerCorpoJson(request, 40000);
     if (problema) return erro(problema);
     if (!(await verificarTurnstile(env, dados.turnstile, ip))) { await registrar(DB, "turnstile-falhou", ip); return erro("Não consegui confirmar que você é uma pessoa. Atualize a página e tente de novo.", 403); }
-    const r = await criarPedido(DB, dados);
+    const r = await criarPedido(DB, dados, env);
     return json(r.corpo, r.status);
+  }
+
+  if (caminho === "/api/pedido/pago" && metodo === "GET") {
+    const l = await limitar(DB, `pago:${ip}`, 400, 600);
+    if (!l.ok) return esperar(l);
+    const r = await situacaoPagamento(DB, env, url.searchParams.get("codigo"), url.searchParams.get("s"));
+    return r.ok ? json(r) : erro("Pedido não encontrado.", 404);
   }
 
   return erro("Não encontrado.", 404);

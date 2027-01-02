@@ -22,12 +22,21 @@ export const ESQUEMA = [
      tipo TEXT NOT NULL CHECK (tipo IN ('tamanho','base','combo','adicional')), alvo TEXT NOT NULL, PRIMARY KEY (cupom, tipo, alvo))`,
   `CREATE TABLE IF NOT EXISTS pedidos (codigo TEXT PRIMARY KEY, hora TEXT NOT NULL, bairro TEXT NOT NULL, itens TEXT NOT NULL,
      subtotal INTEGER NOT NULL, desconto INTEGER NOT NULL, entrega INTEGER NOT NULL, total INTEGER NOT NULL,
-     usado INTEGER NOT NULL DEFAULT 0, distancia REAL NOT NULL DEFAULT 0, endereco TEXT)`,
+     usado INTEGER NOT NULL DEFAULT 0, distancia REAL NOT NULL DEFAULT 0, endereco TEXT,
+     pago INTEGER NOT NULL DEFAULT 0, segredo TEXT NOT NULL DEFAULT '', mp_id TEXT NOT NULL DEFAULT '', checado INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS distancias (chave TEXT PRIMARY KEY, km REAL NOT NULL, lat REAL, lng REAL, destino TEXT NOT NULL DEFAULT '', criada INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS ceps (cep TEXT PRIMARY KEY, dados TEXT NOT NULL, criada INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS sessoes (id TEXT PRIMARY KEY, criada INTEGER NOT NULL, expira INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS tentativas (chave TEXT PRIMARY KEY, contagem INTEGER NOT NULL, inicio INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS registros (id INTEGER PRIMARY KEY AUTOINCREMENT, hora TEXT NOT NULL, tipo TEXT NOT NULL, ip TEXT NOT NULL, detalhe TEXT NOT NULL DEFAULT '')`,
+];
+
+// Colunas novas para bancos que já existiam (se a coluna já existe, o erro é esperado e ignorado).
+const MIGRACOES = [
+  "ALTER TABLE pedidos ADD COLUMN pago INTEGER NOT NULL DEFAULT 0",
+  "ALTER TABLE pedidos ADD COLUMN segredo TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE pedidos ADD COLUMN mp_id TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE pedidos ADD COLUMN checado INTEGER NOT NULL DEFAULT 0",
 ];
 
 let pronto = false;
@@ -36,6 +45,7 @@ let pronto = false;
 export async function garantirBanco(DB) {
   if (pronto) return;
   await DB.batch(ESQUEMA.map((sql) => DB.prepare(sql)));
+  for (const sql of MIGRACOES) { try { await DB.prepare(sql).run(); } catch { /* a coluna já existe */ } }
   const jaIniciado = await DB.prepare("SELECT valor FROM configuracao WHERE chave = 'iniciado'").first();
   if (!jaIniciado) {
     await gravarCardapio(DB, DADOS_INICIAIS, [DB.prepare("INSERT OR IGNORE INTO configuracao (chave, valor) VALUES ('iniciado', '1')")]);
